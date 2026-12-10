@@ -1,0 +1,247 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Parkinsans:wght@300;400;500;600;700&display=swap');
+
+/* Main Background */
+
+.auth-page {
+  min-height: 100vh;
+  background-size: 600px;
+  background-repeat: no-repeat;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  font-family: 'Parkinsans', sans-serif;
+  box-sizing: border-box;
+  margin-left: 130px;
+  /* margin-top: 130px; */
+}
+
+/* Right Side Form */
+.auth-right {
+  width: 60%;
+  height: 100vh;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 75px 45px 20px;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+/* Form Container */
+.auth-card {
+  width: 100%;
+  max-width: 430px;
+}
+
+
+/* Heading */
+.form-heading {
+  text-align: center;
+  margin-bottom: 25px;
+  min-height: 115px;
+  font-family: 'Parkinsans', sans-serif;
+}
+
+.form-heading-1 {
+  color: #03469f;
+  font-size: 12px;
+  font-weight: 600;
+  /* letter-spacing: 2px; */
+  margin-bottom: 12px;
+}
+
+.form-heading h2 {
+  color: #053904;
+  font-size: 30px;
+  font-weight: 700;
+  /* margin-bottom: 10px; */
+}
+
+.form-heading p:last-child {
+  color: #777777;
+  font-size: 12px;
+  /* line-height: 1.6; */
+}
+
+/* Login and Signup Tabs */
+
+.auth-tabs {
+  display: flex;
+  background: #E9EEDC;
+  padding: 5px;
+  border-radius: 10px;
+  margin-bottom: 22px;
+  height: 53px;
+}
+
+.auth-tabs button {
+  width: 50%;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #053904;
+  font-family: 'Parkinsans', sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.auth-tabs button.active {
+  background: #053904;
+  color: #FCFFEA;
+}
+
+/* Input Fields */
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 18px;
+}
+
+.input-group label {
+  color: #053904;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #D9DFD0;
+  border-radius: 9px;
+  background: #FFFFFF;
+  font-family: 'Parkinsans', sans-serif;
+  font-size: 12px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.input-group input:focus {
+  border-color: #236DCB;
+}
+
+.input-group input::placeholder {
+  color: #A0A0A0;
+}
+
+/* Password Field */
+
+.password-wrapper {
+  position: relative;
+}
+
+.password-wrapper input {
+  padding-right: 65px;
+}
+
+.show-password {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #236DCB;
+  font-family: 'Parkinsans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Remember Me and Forgot Password */
+
+.form-options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 5px 0 20px;
+  font-size: 12px;
+  color: #555555;
+}
+
+.form-options label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.form-options input {
+  accent-color: #053904;
+}
+
+.forgot-button {
+  border: none;
+  background: transparent;
+  color: #236DCB;
+  font-family: 'Parkinsans', sans-serif;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+/* Submit Button */
+
+.submit-button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 9px;
+  background: #053904;
+  color: #FCFFEA;
+  font-family: 'Parkinsans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.submit-button:hover {
+  background: #20641f;
+}
+
+.submit-button span {
+  margin-left: 8px;
+}
+
+/* Messages */
+
+.form-message {
+  padding: 10px;
+  margin-bottom: 15px;
+  border-radius: 7px;
+  background: #e6f1ff;
+  color: #236DCB;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* Bottom Text */
+
+.bottom-text {
+  margin-top: 25px;
+  text-align: center;
+  font-size: 12px;
+  color: #777777;
+}
+
+.bottom-text button {
+  border: none;
+  background: transparent;
+  color: #053904;
+  font-family: 'Parkinsans', sans-serif;
+  font-weight: 700;
+  margin-left: 5px;
+  cursor: pointer;
+}
+
+.terms-text {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 10px;
+  color: #999999;
+}
+
+

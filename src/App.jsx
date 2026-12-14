@@ -1,13 +1,17 @@
-// import React from 'react'
+
+import { Routes, Route, Navigate } from "react-router-dom";
+
 import Auth from "./pages/Auth";
-// import { BrowserRouter } from 'react-router-dom'
+import Home from "./pages/Home";
+
 function App() {
   return (
-    <div>
-      <Auth />
-      {/* <React/> */}
-      {/* <BrowserRouter/> */}
-    </div>
+    <Routes>
+      <Route path="/" element={<Auth />} />
+      <Route path="/home" element={<Home />} />
+
+      <Route path="*" element={<Navigate to="/" />} />
+    </Routes>
   );
 }
 

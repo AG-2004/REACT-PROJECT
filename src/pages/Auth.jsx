@@ -1,7 +1,5 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-
 import "./Auth.css";
 import login from "../assets/login.png";
 import logo from "../assets/logo.png";
@@ -9,14 +7,11 @@ import Background from "../assets/Background.png";
 
 function Auth() {
   const [isLogin, setIsLogin] = useState(true);
-
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-
   const [message, setMessage] = useState("");
-
   const navigate = useNavigate();
 
   function handleSubmit(event) {

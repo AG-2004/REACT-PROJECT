@@ -18,44 +18,59 @@ function ShopBooks() {
   const [cartCount, setCartCount] = useState(0);
 
   useEffect(() => {
-    const genres = [
-      { name: "Fiction", subject: "fiction" },
-      { name: "Romance", subject: "romance" },
-      { name: "Fantasy", subject: "fantasy" },
-      { name: "Mystery", subject: "mystery" },
-      { name: "Science Fiction", subject: "science_fiction" }
+    const bookList = [
+      { title: "The Housemaid", genre: "Thriller" },
+      { title: "The Silent Patient", genre: "Thriller" },
+      { title: "Verity", genre: "Thriller" },
+      { title: "A Good Girl's Guide to Murder", genre: "Mystery" },
+      { title: "The Seven Husbands of Evelyn Hugo", genre: "Fiction" },
+      { title: "The Love Hypothesis", genre: "Romance" },
+      { title: "It Ends with Us", genre: "Romance" },
+      { title: "The Fault in Our Stars", genre: "Romance" },
+      { title: "Fourth Wing", genre: "Fantasy" },
+      { title: "The Cruel Prince", genre: "Fantasy" },
+      { title: "The Hunger Games", genre: "Fantasy" },
+      { title: "The Shining", genre: "Horror" },
+      { title: "Dracula", genre: "Horror" },
+      { title: "Frankenstein", genre: "Horror" },
+      { title: "The Midnight Library", genre: "Fiction" },
+      { title: "The Song of Achilles", genre: "Fiction" },
+      { title: "Pride and Prejudice", genre: "Romance" },
+      { title: "Crime and Punishment", genre: "Mystery" }
     ];
 
-    const fetchBooks = genres.map((item) => {
+    const fetchBooks = bookList.map((item) => {
       return fetch(
-        `https://openlibrary.org/subjects/${item.subject}.json?limit=8`
+        `https://openlibrary.org/search.json?title=${encodeURIComponent(item.title)}&fields=key,title,author_name,cover_i&limit=1`
       )
         .then((response) => response.json())
         .then((data) => {
-          return data.works.map((book) => ({
+          if (!data.docs || data.docs.length === 0) {
+            return null;
+          }
+
+          const book = data.docs[0];
+
+          return {
             id: book.key,
             title: book.title,
-            author: book.authors?.[0]?.name || "Unknown Author",
-            cover: book.cover_id
-              ? `https://covers.openlibrary.org/b/id/${book.cover_id}-M.jpg`
+            author: book.author_name
+              ? book.author_name[0]
+              : "Unknown Author",
+            cover: book.cover_i
+              ? `https://covers.openlibrary.org/b/id/${book.cover_i}-L.jpg`
               : null,
-            genre: item.name
-          }));
-        });
+            genre: item.genre
+          };
+        })
+        .catch(() => null);
     });
 
     Promise.all(fetchBooks)
       .then((results) => {
-        const allBooks = results.flat();
+        const availableBooks = results.filter((book) => book !== null);
 
-        // Remove duplicate books
-        const uniqueBooks = allBooks.filter(
-          (book, index, self) =>
-            index === self.findIndex((item) => item.id === book.id)
-        );
-
-        // Sample BIBLI details for demonstration
-        const booksWithDetails = uniqueBooks.map((book, index) => ({
+        const booksWithDetails = availableBooks.map((book, index) => ({
           ...book,
           price: 199 + (index % 5) * 50,
           rating: (4 + (index % 10) / 10).toFixed(1),
@@ -90,15 +105,10 @@ function ShopBooks() {
       book.title.toLowerCase().includes(search.toLowerCase()) ||
       book.author.toLowerCase().includes(search.toLowerCase());
 
-    const matchesGenre =
-      genre === "All" || book.genre === genre;
-
+    const matchesGenre = genre === "All" || book.genre === genre;
     const matchesCondition =
       condition === "All" || book.condition === condition;
-
-    const matchesRating =
-      Number(book.rating) >= Number(rating);
-
+    const matchesRating = Number(book.rating) >= Number(rating);
     const matchesPrice =
       maxPrice === "" || book.price <= Number(maxPrice);
 
@@ -125,9 +135,11 @@ function ShopBooks() {
 
       <main className="shop-page">
         <div className="shop-heading">
-          <p className="shop-small-heading">YOUR NEXT FAVOURITE READ</p>
-          <h1>Find your next story.</h1>
-          <p>Explore popular reads, hidden gems and second-hand treasures.</p>
+          <p className="shop-small-heading">THE BIBLI BOOK CLUB</p>
+          <h1>Find your next obsession.</h1>
+          <p>
+            From page-turning thrillers to romances that give you butterflies.
+          </p>
         </div>
 
         <div className="shop-toolbar">
@@ -142,7 +154,7 @@ function ShopBooks() {
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
           >
-            <option value="default">Sort by: Default</option>
+            <option value="default">Sort by: Featured</option>
             <option value="low">Price: Low to High</option>
             <option value="high">Price: High to Low</option>
             <option value="rating">Top Rated</option>
@@ -164,12 +176,12 @@ function ShopBooks() {
 
           <section className="shop-results">
             <div className="results-heading">
-              <h2>Explore Books</h2>
+              <h2>Books worth talking about</h2>
               <p>{filteredBooks.length} books found</p>
             </div>
 
             {loading ? (
-              <p className="shop-message">Loading books...</p>
+              <p className="shop-message">Finding your next read...</p>
             ) : filteredBooks.length === 0 ? (
               <p className="shop-message">
                 No books found. Try changing your filters.

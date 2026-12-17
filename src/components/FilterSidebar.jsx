@@ -1,4 +1,3 @@
-
 function FilterSidebar({
   genre,
   setGenre,
@@ -74,8 +73,7 @@ function FilterSidebar({
 
         <select
           value={rating}
-          onChange={(e) => setRating(e.target.value)}
-        >
+          onChange={(e) => setRating(e.target.value)} >
           <option value="0">All Ratings</option>
           <option value="4">4 stars and above</option>
           <option value="3">3 stars and above</option>

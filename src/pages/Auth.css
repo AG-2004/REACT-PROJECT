@@ -4,6 +4,7 @@
 /* Main Background */
 
 .auth-page {
+  background-color: #ffffff;
   min-height: 100vh;
   background-size: 600px;
   background-repeat: no-repeat;

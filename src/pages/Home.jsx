@@ -183,7 +183,7 @@ function Home() {
         </div>
 
         <div className="hero-image">
-          {/* Add your hero image here */}
+          {/* <img src="/welcome.png" alt="" /> */}
         </div>
 
       </section>
@@ -193,25 +193,25 @@ function Home() {
       <section className="benefits-section">
 
         <div className="benefit">
-          <span>📚</span>
+          <span></span>
           <h3>Books for everyone</h3>
           <p>Stories for every mood and every reader.</p>
         </div>
 
         <div className="benefit">
-          <span>💚</span>
+          <span></span>
           <h3>Give books a second life</h3>
           <p>Find pre-loved books at lovely prices.</p>
         </div>
 
         <div className="benefit">
-          <span>🚚</span>
+          <span></span>
           <h3>Easy delivery</h3>
           <p>Your next favourite story, delivered home.</p>
         </div>
 
         <div className="benefit">
-          <span>✨</span>
+          <span></span>
           <h3>Happy reading</h3>
           <p>Discover something wonderful every day.</p>
         </div>
@@ -230,27 +230,27 @@ function Home() {
         <div className="genre-grid">
 
           <div className="genre-card">
-            <span>💕</span>
+            <span></span>
             <h3>Romance</h3>
           </div>
 
           <div className="genre-card">
-            <span>🐉</span>
+            <span></span>
             <h3>Fantasy</h3>
           </div>
 
           <div className="genre-card">
-            <span>🔍</span>
+            <span></span>
             <h3>Mystery</h3>
           </div>
 
           <div className="genre-card">
-            <span>🌿</span>
+            <span></span>
             <h3>Fiction</h3>
           </div>
 
           <div className="genre-card">
-            <span>👻</span>
+            <span></span>
             <h3>Thriller</h3>
           </div>
 

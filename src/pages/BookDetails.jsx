@@ -1,18 +1,20 @@
 
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import "./BookDetails.css";
 
 function BookDetails() {
   const { id } = useParams();
+  const navigate = useNavigate();
 
   const [book, setBook] = useState(null);
   const [plot, setPlot] = useState("");
   const [loading, setLoading] = useState(true);
   const [inCart, setInCart] = useState(false);
   const [wishlisted, setWishlisted] = useState(false);
+  const [similarBooks, setSimilarBooks] = useState([]);
 
   const [specifications, setSpecifications] = useState({
     format: "Books",
@@ -46,6 +48,7 @@ function BookDetails() {
     setInCart(cart.some((item) => item.id === bookData.id));
     setWishlisted(wishlist.some((item) => item.id === bookData.id));
 
+    // Fetch book description
     fetch(`https://openlibrary.org${bookData.id}.json`)
       .then((response) => response.json())
       .then((workData) => {
@@ -61,6 +64,7 @@ function BookDetails() {
         setPlot("Description is not available for this book yet.");
       });
 
+    // Fetch book specifications
     fetch(`https://openlibrary.org${bookData.id}/editions.json?limit=10`)
       .then((response) => response.json())
       .then((editionData) => {
@@ -96,6 +100,46 @@ function BookDetails() {
       .finally(() => {
         setLoading(false);
       });
+
+    // Fetch similar genre books
+    async function fetchSimilarBooks() {
+      try {
+        const genreSlug = bookData.genre.toLowerCase().replace(/ /g, "_");
+
+        const response = await fetch(
+          `https://openlibrary.org/subjects/${genreSlug}.json?limit=12`
+        );
+
+        const data = await response.json();
+
+        if (data.works) {
+          const similar = data.works
+            .filter((item) => item.key !== bookData.id)
+            .slice(0, 6)
+            .map((item, index) => ({
+              id: item.key,
+              title: item.title,
+              author:
+                item.authors && item.authors.length > 0
+                  ? item.authors[0].name
+                  : "Unknown Author",
+              cover: item.cover_id
+                ? `https://covers.openlibrary.org/b/id/${item.cover_id}-M.jpg`
+                : null,
+              genre: bookData.genre,
+              price: 199 + index * 50,
+              rating: (4.1 + index * 0.1).toFixed(1),
+              condition: index % 2 === 0 ? "New" : "Second-hand"
+            }));
+
+          setSimilarBooks(similar);
+        }
+      } catch (error) {
+        console.log("Similar books could not be loaded:", error);
+      }
+    }
+
+    fetchSimilarBooks();
   }, [id]);
 
   function toggleCart() {
@@ -125,6 +169,12 @@ function BookDetails() {
     }
 
     localStorage.setItem("bibliWishlist", JSON.stringify(wishlist));
+  }
+
+  function openSimilarBook(similarBook) {
+    localStorage.setItem("selectedBook", JSON.stringify(similarBook));
+    navigate(`/book/${similarBook.id.split("/").pop()}`);
+    window.scrollTo(0, 0);
   }
 
   if (loading) {
@@ -160,7 +210,6 @@ function BookDetails() {
         </Link>
 
         <section className="book-details-main">
-
           {/* Book Cover */}
           <div className="details-cover">
             {book.cover ? (
@@ -193,19 +242,14 @@ function BookDetails() {
               <small> (Sample rating)</small>
             </div>
 
-            <div className="details-price">
-              ₹{book.price}
-            </div>
+            <div className="details-price">₹{book.price}</div>
 
             <p className="delivery-message">
               📦 This book can be delivered to your area.
             </p>
 
             <div className="details-buttons">
-              <button
-                className="details-cart-button"
-                onClick={toggleCart}
-              >
+              <button className="details-cart-button" onClick={toggleCart}>
                 {inCart ? "Remove from Cart" : "Add to Cart"}
               </button>
 
@@ -213,15 +257,9 @@ function BookDetails() {
                 className={`wishlist-icon ${wishlisted ? "active" : ""}`}
                 onClick={toggleWishlist}
                 aria-label={
-                  wishlisted
-                    ? "Remove from wishlist"
-                    : "Add to wishlist"
+                  wishlisted ? "Remove from wishlist" : "Add to wishlist"
                 }
-                title={
-                  wishlisted
-                    ? "Remove from Wishlist"
-                    : "Add to Wishlist"
-                }
+                title={wishlisted ? "Remove from Wishlist" : "Add to Wishlist"}
               >
                 {wishlisted ? "♥" : "♡"}
               </button>
@@ -234,10 +272,52 @@ function BookDetails() {
             </p>
           </div>
 
-          {/* Full Specifications - Always Visible */}
-          <div className="book-specifications">
-            <h2>Full Specifications</h2>
+          {/* Sponsored Promotion */}
+          <aside className="sponsored-ad">
+            <span className="sponsored-label">SPONSORED</span>
 
+            <div className="ad-illustration">
+              <div className="ad-book ad-book-one">READ</div>
+              <div className="ad-book ad-book-two">DREAM</div>
+              <div className="ad-book ad-book-three">REPEAT</div>
+            </div>
+
+            <p className="ad-small-heading">A LITTLE BIBLI MAGIC</p>
+
+            <h2>Your next favourite story is waiting.</h2>
+
+            <p className="ad-description">
+              Find fresh reads, hidden gems and pre-loved stories
+              waiting for a new home.
+            </p>
+
+            <div className="ad-offer">
+              <span>BOOK LOVERS' SPECIAL</span>
+              <strong>Save up to 20%</strong>
+              <small>On selected reads</small>
+            </div>
+
+            <Link to="/books" className="ad-button">
+              Explore Books →
+            </Link>
+
+            <span className="ad-footer">Made for curious readers ♡</span>
+          </aside>
+        </section>
+
+        {/* Book Description */}
+        <section className="book-description">
+          <h2>Description</h2>
+          <p>
+            {plot || "Description is not available for this book yet."}
+          </p>
+        </section>
+
+        {/* Book Specifications */}
+        <section className="book-specifications">
+          <h2>Book Specifications</h2>
+
+          <div className="specifications-grid">
             <div className="specification-item">
               <strong>Author:</strong>
               <span>{book.author || "Not available"}</span>
@@ -278,15 +358,6 @@ function BookDetails() {
               <span>{book.genre}</span>
             </div>
           </div>
-
-        </section>
-
-        {/* Book Description */}
-        <section className="book-description">
-          <h2>Description</h2>
-          <p>
-            {plot || "Description is not available for this book yet."}
-          </p>
         </section>
 
         {/* Reader Reviews */}
@@ -319,6 +390,79 @@ function BookDetails() {
           </div>
         </section>
 
+        {/* Similar Genre Books */}
+        {similarBooks.length > 0 && (
+          <section className="similar-books-section">
+            <div className="similar-books-heading">
+              <h2>More to Explore</h2>
+              <p>More stories from the {book.genre} genre.</p>
+            </div>
+
+            <div className="similar-books-grid">
+              {similarBooks.map((similarBook) => (
+                <div
+                  className="similar-book-card"
+                  key={similarBook.id}
+                  onClick={() => openSimilarBook(similarBook)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      openSimilarBook(similarBook);
+                    }
+                  }}
+                >
+                  <div className="similar-book-cover">
+                    {similarBook.cover ? (
+                      <img src={similarBook.cover} alt={similarBook.title} />
+                    ) : (
+                      <div className="similar-no-cover">
+                        {similarBook.title}
+                      </div>
+                    )}
+
+                    <span
+                      className={
+                        similarBook.condition === "New"
+                          ? "similar-condition new"
+                          : "similar-condition used"
+                      }
+                    >
+                      {similarBook.condition}
+                    </span>
+                  </div>
+
+                  <div className="similar-book-info">
+                    <p>{similarBook.genre}</p>
+                    <h3>{similarBook.title}</h3>
+
+                    <span className="similar-author">
+                      {similarBook.author}
+                    </span>
+
+                    <div className="similar-rating">
+                      ★ {similarBook.rating} / 5
+                    </div>
+
+                    <div className="similar-price">
+                      ₹{similarBook.price}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        openSimilarBook(similarBook);
+                      }}
+                    >
+                      View Book
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
       </main>
 
       <Footer />

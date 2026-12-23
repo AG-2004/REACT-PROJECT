@@ -15,131 +15,160 @@ function BookDetails() {
   const [inCart, setInCart] = useState(false);
   const [wishlisted, setWishlisted] = useState(false);
   const [similarBooks, setSimilarBooks] = useState([]);
+  const [showAllSpecifications, setShowAllSpecifications] = useState(false);
 
   const [specifications, setSpecifications] = useState({
     format: "Books",
     type: "Not available",
     publisher: "Not available",
     pages: "Not available",
-    language: "Not available"
+    language: "Not available",
   });
 
   useEffect(() => {
-    const savedBook = localStorage.getItem("selectedBook");
+    async function loadBookDetails() {
+      setLoading(true);
+      setBook(null);
+      setPlot("");
+      setSimilarBooks([]);
+      setShowAllSpecifications(false);
 
-    if (!savedBook) {
-      setLoading(false);
-      return;
-    }
+      try {
+        const savedBook = localStorage.getItem("selectedBook");
 
-    const bookData = JSON.parse(savedBook);
+        if (!savedBook) {
+          setLoading(false);
+          return;
+        }
 
-    if (bookData.id.split("/").pop() !== id) {
-      setLoading(false);
-      return;
-    }
+        const bookData = JSON.parse(savedBook);
 
-    setBook(bookData);
+        if (!bookData.id || bookData.id.split("/").pop() !== id) {
+          setLoading(false);
+          return;
+        }
 
-    const cart = JSON.parse(localStorage.getItem("bibliCart")) || [];
-    const wishlist =
-      JSON.parse(localStorage.getItem("bibliWishlist")) || [];
+        setBook(bookData);
 
-    setInCart(cart.some((item) => item.id === bookData.id));
-    setWishlisted(wishlist.some((item) => item.id === bookData.id));
+        const cart = JSON.parse(localStorage.getItem("bibliCart")) || [];
+        const wishlist =
+          JSON.parse(localStorage.getItem("bibliWishlist")) || [];
 
-    // Fetch book description
-    fetch(`https://openlibrary.org${bookData.id}.json`)
-      .then((response) => response.json())
-      .then((workData) => {
-        if (typeof workData.description === "string") {
-          setPlot(workData.description);
-        } else if (workData.description) {
-          setPlot(workData.description.value);
-        } else {
+        setInCart(cart.some((item) => item.id === bookData.id));
+        setWishlisted(wishlist.some((item) => item.id === bookData.id));
+
+        // Fetch book description
+        try {
+          const response = await fetch(
+            `https://openlibrary.org${bookData.id}.json`
+          );
+
+          if (!response.ok) {
+            throw new Error("Description request failed");
+          }
+
+          const workData = await response.json();
+
+          if (typeof workData.description === "string") {
+            setPlot(workData.description);
+          } else if (workData.description?.value) {
+            setPlot(workData.description.value);
+          } else {
+            setPlot("Description is not available for this book yet.");
+          }
+        } catch (error) {
           setPlot("Description is not available for this book yet.");
         }
-      })
-      .catch(() => {
-        setPlot("Description is not available for this book yet.");
-      });
 
-    // Fetch book specifications
-    fetch(`https://openlibrary.org${bookData.id}/editions.json?limit=10`)
-      .then((response) => response.json())
-      .then((editionData) => {
-        if (editionData.entries && editionData.entries.length > 0) {
-          const edition = editionData.entries.find(
-            (item) =>
-              item.physical_format ||
-              item.publishers ||
-              item.number_of_pages ||
-              item.languages
-          ) || editionData.entries[0];
+        // Fetch book specifications
+        try {
+          const response = await fetch(
+            `https://openlibrary.org${bookData.id}/editions.json?limit=10`
+          );
 
-          setSpecifications({
-            format: "Books",
-            type: edition.physical_format || "Not available",
-            publisher: edition.publishers
-              ? edition.publishers[0]
-              : "Not available",
-            pages: edition.number_of_pages
-              ? edition.number_of_pages + " pages"
-              : "Not available",
-            language: edition.languages
-              ? edition.languages
-                  .map((item) => item.key.split("/").pop())
-                  .join(", ")
-              : "Not available"
-          });
+          if (!response.ok) {
+            throw new Error("Specifications request failed");
+          }
+
+          const editionData = await response.json();
+
+          if (editionData.entries && editionData.entries.length > 0) {
+            const edition =
+              editionData.entries.find(
+                (item) =>
+                  item.physical_format ||
+                  item.publishers ||
+                  item.number_of_pages ||
+                  item.languages
+              ) || editionData.entries[0];
+
+            setSpecifications({
+              format: "Books",
+              type: edition.physical_format || "Not available",
+              publisher: edition.publishers?.[0] || "Not available",
+              pages: edition.number_of_pages
+                ? `${edition.number_of_pages} pages`
+                : "Not available",
+              language: edition.languages
+                ? edition.languages
+                    .map((item) => item.key.split("/").pop())
+                    .join(", ")
+                : "Not available",
+            });
+          }
+        } catch (error) {
+          console.log("Specifications could not be loaded:", error);
         }
-      })
-      .catch((error) => {
-        console.log("Specifications could not be loaded:", error);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
 
-    // Fetch similar genre books
-    async function fetchSimilarBooks() {
-      try {
-        const genreSlug = bookData.genre.toLowerCase().replace(/ /g, "_");
+        // Fetch similar genre books
+        try {
+          const genreSlug = (bookData.genre || "fiction")
+            .toLowerCase()
+            .replace(/ /g, "_");
 
-        const response = await fetch(
-          `https://openlibrary.org/subjects/${genreSlug}.json?limit=12`
-        );
+          const response = await fetch(
+            `https://openlibrary.org/subjects/${genreSlug}.json?limit=12`
+          );
 
-        const data = await response.json();
+          if (!response.ok) {
+            throw new Error("Similar books request failed");
+          }
 
-        if (data.works) {
-          const similar = data.works
-            .filter((item) => item.key !== bookData.id)
-            .slice(0, 6)
-            .map((item, index) => ({
-              id: item.key,
-              title: item.title,
-              author:
-                item.authors && item.authors.length > 0
-                  ? item.authors[0].name
-                  : "Unknown Author",
-              cover: item.cover_id
-                ? `https://covers.openlibrary.org/b/id/${item.cover_id}-M.jpg`
-                : null,
-              genre: bookData.genre,
-              price: 199 + index * 50,
-              rating: (4.1 + index * 0.1).toFixed(1),
-              condition: index % 2 === 0 ? "New" : "Second-hand"
-            }));
+          const data = await response.json();
 
-          setSimilarBooks(similar);
+          if (data.works) {
+            const similar = data.works
+              .filter((item) => item.key !== bookData.id)
+              .slice(0, 6)
+              .map((item, index) => ({
+                id: item.key,
+                title: item.title,
+                author:
+                  item.authors?.length > 0
+                    ? item.authors[0].name
+                    : "Unknown Author",
+                cover: item.cover_id
+                  ? `https://covers.openlibrary.org/b/id/${item.cover_id}-M.jpg`
+                  : null,
+                genre: bookData.genre || "Fiction",
+                price: 199 + index * 50,
+                rating: (4.1 + index * 0.1).toFixed(1),
+                condition: index % 2 === 0 ? "New" : "Second-hand",
+              }));
+
+            setSimilarBooks(similar);
+          }
+        } catch (error) {
+          console.log("Similar books could not be loaded:", error);
         }
       } catch (error) {
-        console.log("Similar books could not be loaded:", error);
+        console.log("Book details could not be loaded:", error);
+      } finally {
+        setLoading(false);
       }
     }
 
-    fetchSimilarBooks();
+    loadBookDetails();
   }, [id]);
 
   function toggleCart() {
@@ -200,13 +229,33 @@ function BookDetails() {
     );
   }
 
+  const allSpecifications = [
+    { label: "Author", value: book.author || "Not available" },
+    { label: "Format", value: specifications.format },
+    { label: "Type", value: specifications.type },
+    { label: "Publisher", value: specifications.publisher },
+    { label: "Number of pages", value: specifications.pages },
+    { label: "Language", value: specifications.language },
+    { label: "Condition", value: book.condition || "Not available" },
+    { label: "Genre", value: book.genre || "Not available" },
+  ];
+
+  const visibleSpecifications = showAllSpecifications
+    ? allSpecifications
+    : allSpecifications.slice(0, 4);
+
   return (
     <>
       <Navbar />
 
       <main className="details-page">
-        <Link to="/books" className="back-to-shop">
-          ← Back to Shop Books
+        <Link
+          to="/books"
+          className="back-arrow"
+          aria-label="Back to Shop Books"
+          title="Back to Shop Books"
+        >
+          ←
         </Link>
 
         <section className="book-details-main">
@@ -287,8 +336,8 @@ function BookDetails() {
             <h2>Your next favourite story is waiting.</h2>
 
             <p className="ad-description">
-              Find fresh reads, hidden gems and pre-loved stories
-              waiting for a new home.
+              Find fresh reads, hidden gems and pre-loved stories waiting for
+              a new home.
             </p>
 
             <div className="ad-offer">
@@ -315,48 +364,39 @@ function BookDetails() {
 
         {/* Book Specifications */}
         <section className="book-specifications">
-          <h2>Book Specifications</h2>
+          <div className="specifications-heading">
+            <h2>Book Specifications</h2>
+
+            <button
+              className={`specifications-toggle ${
+                showAllSpecifications ? "expanded" : ""
+              }`}
+              onClick={() =>
+                setShowAllSpecifications(!showAllSpecifications)
+              }
+              aria-label={
+                showAllSpecifications
+                  ? "Show fewer specifications"
+                  : "Show all specifications"
+              }
+              aria-expanded={showAllSpecifications}
+              title={
+                showAllSpecifications
+                  ? "Show fewer specifications"
+                  : "Show all specifications"
+              }
+            >
+              <span>⌄</span>
+            </button>
+          </div>
 
           <div className="specifications-grid">
-            <div className="specification-item">
-              <strong>Author:</strong>
-              <span>{book.author || "Not available"}</span>
-            </div>
-
-            <div className="specification-item">
-              <strong>Format:</strong>
-              <span>{specifications.format}</span>
-            </div>
-
-            <div className="specification-item">
-              <strong>Type:</strong>
-              <span>{specifications.type}</span>
-            </div>
-
-            <div className="specification-item">
-              <strong>Publisher:</strong>
-              <span>{specifications.publisher}</span>
-            </div>
-
-            <div className="specification-item">
-              <strong>Number of pages:</strong>
-              <span>{specifications.pages}</span>
-            </div>
-
-            <div className="specification-item">
-              <strong>Language:</strong>
-              <span>{specifications.language}</span>
-            </div>
-
-            <div className="specification-item">
-              <strong>Condition:</strong>
-              <span>{book.condition}</span>
-            </div>
-
-            <div className="specification-item">
-              <strong>Genre:</strong>
-              <span>{book.genre}</span>
-            </div>
+            {visibleSpecifications.map((item) => (
+              <div className="specification-item" key={item.label}>
+                <strong>{item.label}:</strong>
+                <span>{item.value}</span>
+              </div>
+            ))}
           </div>
         </section>
 
@@ -382,8 +422,8 @@ function BookDetails() {
               <div className="review-stars">★★★★☆</div>
               <h3>Worth picking up</h3>
               <p>
-                A great choice for anyone looking for their next
-                interesting read.
+                A great choice for anyone looking for their next interesting
+                read.
               </p>
               <span>— BIBLI Reader</span>
             </div>
@@ -414,7 +454,10 @@ function BookDetails() {
                 >
                   <div className="similar-book-cover">
                     {similarBook.cover ? (
-                      <img src={similarBook.cover} alt={similarBook.title} />
+                      <img
+                        src={similarBook.cover}
+                        alt={similarBook.title}
+                      />
                     ) : (
                       <div className="similar-no-cover">
                         {similarBook.title}

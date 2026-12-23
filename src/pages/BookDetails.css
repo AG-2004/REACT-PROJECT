@@ -2,24 +2,39 @@
 .details-page {
   background-color: #fcffea;
   min-height: 80vh;
-  padding: 35px 7%;
+  padding: 25px 7% 35px;
 }
 
-.back-to-shop {
-  display: inline-block;
+/* Back arrow */
+
+.back-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 18px;
+  border-radius: 50%;
   color: #236dcb;
+  background: white;
+  border: 1px solid #e8e8df;
   text-decoration: none;
-  font-weight: 600;
-  margin-bottom: 25px;
+  font-size: 25px;
+  transition: 0.2s;
+}
+
+.back-arrow:hover {
+  background: #053904;
+  color: white;
 }
 
 /* Main book details layout */
 
 .book-details-main {
   display: grid;
-  grid-template-columns: 270px minmax(250px, 1fr) 260px;
+  grid-template-columns: 270px minmax(250px, 1fr) 280px;
   gap: 30px;
-  align-items: center;
+  align-items: start;
   background: white;
   padding: 30px;
   border-radius: 15px;
@@ -76,6 +91,7 @@
 .details-info {
   color: #053904;
   min-width: 0;
+  padding-top: 5px;
 }
 
 .details-genre {
@@ -199,6 +215,8 @@
   color: #053904;
   position: relative;
   overflow: hidden;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .sponsored-label {
@@ -352,7 +370,7 @@
   line-height: 1.8;
 }
 
-/* Book specifications */
+/* Book specifications dropdown */
 
 .book-specifications {
   background: white;
@@ -362,10 +380,49 @@
   border: 1px solid #e8e8df;
 }
 
+.specifications-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
 .book-specifications h2 {
   color: #053904;
   font-size: 23px;
-  margin-bottom: 22px;
+  margin: 0;
+}
+
+.specifications-toggle {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f7e9;
+  color: #053904;
+  border: 1px solid #e4e9d5;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.specifications-toggle:hover {
+  background: #053904;
+  color: white;
+}
+
+.specifications-toggle span {
+  font-size: 25px;
+  line-height: 1;
+  transform: translateY(-3px);
+  transition: transform 0.25s;
+}
+
+.specifications-toggle.expanded span {
+  transform: rotate(180deg) translateY(3px);
 }
 
 .specifications-grid {
@@ -378,6 +435,9 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  padding: 12px;
+  background: #fcffea;
+  border-radius: 8px;
 }
 
 .specification-item strong {
@@ -598,7 +658,7 @@
 
 @media (max-width: 1100px) {
   .details-page {
-    padding: 30px 4%;
+    padding: 25px 4%;
   }
 
   .book-details-main {
@@ -640,7 +700,7 @@
 
 @media (max-width: 650px) {
   .details-page {
-    padding: 25px 5%;
+    padding: 20px 5%;
   }
 
   .book-details-main {
@@ -682,7 +742,7 @@
 
   .specifications-grid {
     grid-template-columns: repeat(2, 1fr);
-    gap: 18px;
+    gap: 14px;
   }
 
   .review-grid {

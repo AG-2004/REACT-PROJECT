@@ -17,7 +17,7 @@ function Navbar({ cartCount }) {
         <nav className="nav-links">
           <Link to="/home">Home</Link>
           <Link to="/books">Shop books</Link>
-          <Link to="/home#genres">Genres</Link>
+          <Link to="/explore">Explore</Link>
           <Link to="/home#how-it-works">How it works</Link>
         </nav>
 

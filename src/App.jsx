@@ -5,24 +5,18 @@ import Auth from "./pages/Auth";
 import Home from "./pages/Home";
 import ShopBooks from "./pages/ShopBooks";
 import BookDetails from "./pages/BookDetails";
+import Explore from "./pages/Explore";
 
 function App() {
   return (
     <Routes>
-      {/* Login Page */}
       <Route path="/" element={<Auth />} />
-
-      {/* Home Page */}
       <Route path="/home" element={<Home />} />
-
-      {/* Shop Books Page */}
       <Route path="/books" element={<ShopBooks />} />
-
-      {/* Individual Book Details Page */}
+      <Route path="/explore" element={<Explore />} />
       <Route path="/book/:id" element={<BookDetails />} />
 
-      {/* Redirect unknown pages */}
-      <Route path="*" element={<Navigate to="/" />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

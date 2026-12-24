@@ -1,113 +1,9 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Parkinsans:wght@400;500;600;700;800&display=swap');
-
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-body {
-  font-family: 'Parkinsans', sans-serif;
-  color: #053904;
-  background-color: #FCFFEA;
-}
+/* HOME PAGE */
 
 .home-page {
   width: 100%;
   overflow: hidden;
-}
-
-a {
-  text-decoration: none;
-  color: inherit;
-}
-
-button {
-  font-family: inherit;
-  cursor: pointer;
-}
-
-/* ANNOUNCEMENT BAR */
-
-.announcement {
-  background-color: #053904;
-  color: white;
-  text-align: center;
-  padding: 10px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 1px;
-}
-
-/* NAVBAR */
-
-.navbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 18px 6%;
-  background-color: #FCFFEA;
-  gap: 25px;
-}
-
-.brand img {
-  width: 125px;
-  height: auto;
-}
-
-.nav-links {
-  display: flex;
-  gap: 25px;
-  align-items: center;
-}
-
-.nav-links a {
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.nav-links a:hover {
-  color: #236DCB;
-}
-
-.nav-right {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.search-input {
-  width: 190px;
-  padding: 10px;
-  border: 1px solid #d6ddc8;
-  border-radius: 20px;
-  outline: none;
-  background: white;
-}
-
-.cart-button {
-  background-color: #053904;
-  color: white;
-  padding: 10px 16px;
-  border: none;
-  border-radius: 20px;
-  font-size: 13px;
-}
-
-.cart-button span {
-  background-color: #F3D216;
-  color: #053904;
-  padding: 3px 7px;
-  border-radius: 50%;
-  margin-left: 5px;
-}
-
-.icon-button {
-  border: none;
-  background: none;
-  font-size: 22px;
-  color: #053904;
 }
 
 /* HERO SECTION */
@@ -560,20 +456,9 @@ button {
   font-size: 12px;
 }
 
-/* RESPONSIVE DESIGN */
+/* RESPONSIVE HOME PAGE */
 
 @media (max-width: 1000px) {
-
-  .navbar {
-    flex-wrap: wrap;
-  }
-
-  .nav-links {
-    order: 3;
-    width: 100%;
-    justify-content: center;
-  }
-
   .book-grid {
     grid-template-columns: repeat(3, 1fr);
   }
@@ -581,11 +466,9 @@ button {
   .genre-grid {
     grid-template-columns: repeat(3, 1fr);
   }
-
 }
 
 @media (max-width: 700px) {
-
   .hero-section {
     flex-direction: column;
     text-align: center;
@@ -632,29 +515,9 @@ button {
   .footer-content {
     grid-template-columns: repeat(2, 1fr);
   }
-
-  .search-input {
-    width: 140px;
-  }
-
 }
 
 @media (max-width: 450px) {
-
-  .navbar {
-    justify-content: center;
-  }
-
-  .nav-links {
-    flex-wrap: wrap;
-    gap: 15px;
-  }
-
-  .nav-right {
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
   .hero-content h1 {
     font-size: 32px;
   }
@@ -671,5 +534,4 @@ button {
   .newsletter-section input {
     width: 100%;
   }
-
 }

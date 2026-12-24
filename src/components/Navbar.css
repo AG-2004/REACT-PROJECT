@@ -1,0 +1,211 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Parkinsans:wght@400;500;600;700;800&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Parkinsans', sans-serif;
+  color: #053904;
+  background-color: #FCFFEA;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* ANNOUNCEMENT BAR */
+
+.announcement {
+  background-color: #053904;
+  color: white;
+  text-align: center;
+  padding: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+/* NAVBAR */
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 6%;
+  background-color: #FCFFEA;
+  gap: 25px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.navbar-logo {
+  width: 145px;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.nav-links {
+  display: flex;
+  gap: 25px;
+  align-items: center;
+}
+
+.nav-links a {
+  font-size: 14px;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.nav-links a:hover {
+  color: #236DCB;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.search-input {
+  width: 190px;
+  padding: 10px;
+  border: 1px solid #d6ddc8;
+  border-radius: 20px;
+  outline: none;
+  background: white;
+  font-family: inherit;
+}
+
+.search-input:focus {
+  border-color: #236DCB;
+}
+
+/* NAVBAR ICONS */
+
+.navbar-icon-link {
+  position: relative;
+  width: 27px;
+  height: 27px;
+  min-width: 27px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: #053904;
+  text-decoration: none;
+  box-sizing: border-box;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.navbar-action-icon {
+  width: 25px;
+  height: 25px;
+  display: block;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.navbar-icon-link:hover {
+  color: #236DCB;
+}
+
+/* CART */
+
+.cart-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+}
+
+.cart-count {
+  position: absolute;
+  top: -5px;
+  right: -7px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50px;
+  background: #F3D216;
+  color: #053904;
+  font-size: 10px;
+  font-weight: 700;
+  box-sizing: border-box;
+}
+
+/* PROFILE */
+
+.profile-icon-button {
+  position: relative;
+}
+
+.profile-status-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  right: -3px;
+  bottom: -2px;
+  border: 2px solid #FCFFEA;
+  border-radius: 50%;
+  background: #237A35;
+}
+
+/* RESPONSIVE NAVBAR */
+
+@media (max-width: 1000px) {
+  .navbar {
+    flex-wrap: wrap;
+  }
+
+  .nav-links {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 700px) {
+  .search-input {
+    width: 140px;
+  }
+}
+
+@media (max-width: 450px) {
+  .navbar {
+    justify-content: center;
+  }
+
+  .nav-links {
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .nav-right {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}

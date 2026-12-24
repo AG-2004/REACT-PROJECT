@@ -24,51 +24,20 @@ const moods = [
   { name: "Magical Escapes", subject: "magic", description: "Step into a world of wonder." },
 ];
 
-// Four selected bestselling books
-const trendingSelection = [
-  {
-    title: "The Housemaid",
-    author: "Freida McFadden",
-    isbn: "9781538742570",
-    genre: "Thriller",
-    price: 399,
-    rating: "4.8",
-  },
-  {
-    title: "Fourth Wing",
-    author: "Rebecca Yarros",
-    isbn: "9781649374042",
-    genre: "Fantasy",
-    price: 499,
-    rating: "4.8",
-  },
-  {
-    title: "Onyx Storm",
-    author: "Rebecca Yarros",
-    isbn: "9781649374189",
-    genre: "Fantasy",
-    price: 549,
-    rating: "4.7",
-  },
-  {
-    title: "The Women",
-    author: "Kristin Hannah",
-    isbn: "9781250178633",
-    genre: "Historical Fiction",
-    price: 449,
-    rating: "4.8",
-  },
-];
+const bookCache = {};
 
 function formatBook(item, index, genre) {
+  const coverId = item.cover_i || item.cover_id;
+
   return {
     id: item.key,
     title: item.title || "Untitled",
-    author: item.author_name?.[0] || item.authors?.[0]?.name || "Unknown Author",
-    cover: item.cover_i
-      ? `https://covers.openlibrary.org/b/id/${item.cover_i}-L.jpg`
-      : item.cover_id
-      ? `https://covers.openlibrary.org/b/id/${item.cover_id}-L.jpg`
+    author:
+      item.author_name?.[0] ||
+      item.authors?.[0]?.name ||
+      "Unknown Author",
+    cover: coverId
+      ? `https://covers.openlibrary.org/b/id/${coverId}-L.jpg`
       : "",
     genre,
     price: 199 + (index % 6) * 40,
@@ -80,6 +49,8 @@ function formatBook(item, index, genre) {
 }
 
 function BookCard({ book, onOpen }) {
+  const [imageFailed, setImageFailed] = useState(false);
+
   return (
     <article
       className="explore-book-card"
@@ -94,13 +65,25 @@ function BookCard({ book, onOpen }) {
       }}
     >
       <div className="explore-book-cover">
-        {book.cover ? (
-          <img src={book.cover} alt={book.title} />
+        {book.cover && !imageFailed ? (
+          <img
+            src={book.cover}
+            alt={book.title}
+            loading="lazy"
+            onError={() => setImageFailed(true)}
+          />
         ) : (
-          <div className="explore-no-cover">{book.title}</div>
+          <div className="explore-no-cover">
+            <span>{book.title}</span>
+            <small>{book.author}</small>
+          </div>
         )}
 
-        <span className={`explore-condition ${book.condition === "New" ? "new" : "used"}`}>
+        <span
+          className={`explore-condition ${
+            book.condition === "New" ? "new" : "used"
+          }`}
+        >
           {book.condition}
         </span>
       </div>
@@ -128,10 +111,11 @@ function Explore() {
 
   const [activeSubject, setActiveSubject] = useState("romance");
   const [activeGenre, setActiveGenre] = useState("Romance");
-  const [books, setBooks] = useState([]);
+
+  const [books, setBooks] = useState(bookCache.romance || []);
   const [trendingBooks, setTrendingBooks] = useState([]);
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!bookCache.romance);
   const [trendingLoading, setTrendingLoading] = useState(true);
 
   const [error, setError] = useState("");
@@ -140,17 +124,24 @@ function Explore() {
   const [retry, setRetry] = useState(0);
   const [trendingRetry, setTrendingRetry] = useState(0);
 
-  // Fetch books for the selected genre or mood
+  // Fetch selected genre books.
   useEffect(() => {
     const controller = new AbortController();
 
     async function fetchGenreBooks() {
+      if (bookCache[activeSubject] && retry === 0) {
+        setBooks(bookCache[activeSubject]);
+        setLoading(false);
+        setError("");
+        return;
+      }
+
       setLoading(true);
       setError("");
 
       try {
         const response = await fetch(
-          `https://openlibrary.org/subjects/${activeSubject}.json?limit=12`,
+          `https://openlibrary.org/subjects/${activeSubject}.json?limit=8`,
           { signal: controller.signal }
         );
 
@@ -162,18 +153,24 @@ function Explore() {
 
         const results = (data.works || [])
           .filter((book) => book.key)
+          .slice(0, 8)
           .map((book, index) =>
             formatBook(
               {
                 ...book,
                 cover_i: book.cover_id,
-                author_name: book.authors?.map((author) => author.name),
+                author_name: book.authors?.map(
+                  (author) => author.name
+                ),
               },
               index,
               activeGenre
             )
           );
 
+        if (controller.signal.aborted) return;
+
+        bookCache[activeSubject] = results;
         setBooks(results);
 
         if (results.length === 0) {
@@ -196,7 +193,23 @@ function Explore() {
     return () => controller.abort();
   }, [activeSubject, activeGenre, retry]);
 
-  // Fetch exactly four selected bestselling books
+  // Scroll to books after selecting a genre or mood.
+  useEffect(() => {
+    if (loading) return;
+
+    const booksSection = document.getElementById(
+      "explore-selected-books"
+    );
+
+    if (booksSection) {
+      booksSection.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  }, [loading, activeSubject]);
+
+  // Fetch trending books separately.
   useEffect(() => {
     const controller = new AbortController();
 
@@ -205,43 +218,65 @@ function Explore() {
       setTrendingError("");
 
       try {
-        const results = await Promise.all(
-          trendingSelection.map(async (selectedBook) => {
-            const response = await fetch(
-              `https://openlibrary.org/search.json?isbn=${selectedBook.isbn}&fields=key,title,author_name,cover_i,first_publish_year&limit=1`,
-              { signal: controller.signal }
-            );
+        let results = [];
 
-            if (!response.ok) {
-              throw new Error("Could not load selected books");
-            }
-
-            const data = await response.json();
-            const result = data.docs?.[0];
-
-            if (!result?.key) {
-              throw new Error(`Could not find ${selectedBook.title}`);
-            }
-
-            return {
-              ...formatBook(result, 0, selectedBook.genre),
-              title: selectedBook.title,
-              author: selectedBook.author,
-              cover: `https://covers.openlibrary.org/b/isbn/${selectedBook.isbn}-L.jpg`,
-              price: selectedBook.price,
-              rating: selectedBook.rating,
-              condition: "New",
-            };
-          })
+        const response = await fetch(
+          "https://openlibrary.org/trending/daily.json?limit=8",
+          { signal: controller.signal }
         );
 
-        if (!controller.signal.aborted) {
-          setTrendingBooks(results);
+        if (response.ok) {
+          const data = await response.json();
+
+          results = (data.works || [])
+            .filter((book) => book.key)
+            .slice(0, 8)
+            .map((book, index) =>
+              formatBook(
+                {
+                  ...book,
+                  cover_i: book.cover_id,
+                  author_name: book.author_name ||
+                    book.authors?.map((author) => author.name),
+                },
+                index,
+                "Trending"
+              )
+            );
+        }
+
+        // Fallback collection if the trending endpoint has no books.
+        if (results.length === 0) {
+          const fallbackResponse = await fetch(
+            "https://openlibrary.org/search.json?q=subject:fiction&sort=editions&fields=key,title,author_name,cover_i,first_publish_year&limit=8",
+            { signal: controller.signal }
+          );
+
+          if (!fallbackResponse.ok) {
+            throw new Error("Could not load books");
+          }
+
+          const fallbackData = await fallbackResponse.json();
+
+          results = (fallbackData.docs || [])
+            .filter((book) => book.key)
+            .slice(0, 8)
+            .map((book, index) =>
+              formatBook(book, index, "Trending")
+            );
+        }
+
+        if (controller.signal.aborted) return;
+
+        setTrendingBooks(results);
+
+        if (results.length === 0) {
+          setTrendingError("No trending books are available right now.");
         }
       } catch (err) {
-        if (err.name !== "AbortError" && !controller.signal.aborted) {
+        if (err.name !== "AbortError") {
           setTrendingError(
-            "We couldn't load the featured books. Please try again."
+            "We couldn't load trending books. Please try again."
           );
           setTrendingBooks([]);
         }
@@ -276,6 +311,7 @@ function Explore() {
     <div className="explore-page">
       <Navbar />
 
+      {/* HERO */}
       <section className="explore-hero">
         <div className="explore-hero-content">
           <p className="explore-eyebrow">A WORLD OF STORIES AWAITS</p>
@@ -284,6 +320,7 @@ function Explore() {
             Discover stories that match your mood, spark your imagination
             and take you somewhere new.
           </p>
+
           <button
             className="explore-hero-button"
             onClick={() =>
@@ -301,11 +338,17 @@ function Explore() {
         </div>
       </section>
 
-      <section className="explore-genres section-container" id="explore-genres">
+      {/* GENRES */}
+      <section
+        className="explore-genres section-container"
+        id="explore-genres"
+      >
         <div className="explore-section-heading">
           <p>FIND YOUR KIND OF STORY</p>
           <h2>Explore by Genre</h2>
-          <span>Whatever you're in the mood for, there's a story waiting.</span>
+          <span>
+            Whatever you're in the mood for, there's a story waiting.
+          </span>
         </div>
 
         <div className="explore-genre-grid">
@@ -325,6 +368,7 @@ function Explore() {
         </div>
       </section>
 
+      {/* MOODS */}
       <section className="explore-moods section-container">
         <div className="explore-section-heading">
           <p>LET YOUR MOOD DECIDE</p>
@@ -349,33 +393,45 @@ function Explore() {
         </div>
       </section>
 
-      {/* TRENDING BOOKS - ONLY FOUR BOOKS */}
+      {/* TRENDING BOOKS */}
       <section className="explore-trending section-container">
         <div className="explore-section-heading">
           <p>LOVED BY READERS</p>
           <h2>Trending Books</h2>
-          <span>Popular bestselling stories worth adding to your shelf.</span>
+          <span>Stories readers are exploring right now.</span>
         </div>
 
         {trendingLoading ? (
-          <p className="explore-message">Loading featured books...</p>
+          <p className="explore-message">Loading trending books...</p>
         ) : trendingError ? (
           <div className="explore-message">
             <p>{trendingError}</p>
-            <button onClick={() => setTrendingRetry((value) => value + 1)}>
+            <button
+              onClick={() =>
+                setTrendingRetry((value) => value + 1)
+              }
+            >
               Try again
             </button>
           </div>
         ) : (
           <div className="explore-books-grid">
             {trendingBooks.map((book) => (
-              <BookCard key={book.id} book={book} onOpen={openBook} />
+              <BookCard
+                key={book.id}
+                book={book}
+                onOpen={openBook}
+              />
             ))}
           </div>
         )}
       </section>
 
-      <section className="explore-selected-books section-container">
+      {/* SELECTED GENRE BOOKS */}
+      <section
+        className="explore-selected-books section-container"
+        id="explore-selected-books"
+      >
         <div className="explore-section-heading">
           <p>HANDPICKED FOR YOUR INTERESTS</p>
           <h2>{activeGenre} Books</h2>
@@ -394,17 +450,24 @@ function Explore() {
         ) : (
           <div className="explore-books-grid">
             {books.map((book) => (
-              <BookCard key={book.id} book={book} onOpen={openBook} />
+              <BookCard
+                key={book.id}
+                book={book}
+                onOpen={openBook}
+              />
             ))}
           </div>
         )}
       </section>
 
+      {/* BOTTOM BANNER */}
       <section className="explore-bottom-banner">
         <div>
           <p>YOUR NEXT CHAPTER STARTS HERE</p>
           <h2>Every book has a world inside.</h2>
-          <span>Find the one that feels like it was written for you.</span>
+          <span>
+            Find the one that feels like it was written for you.
+          </span>
         </div>
 
         <button onClick={() => navigate("/books")}>

@@ -6,6 +6,8 @@ import Home from "./pages/Home";
 import ShopBooks from "./pages/ShopBooks";
 import BookDetails from "./pages/BookDetails";
 import Explore from "./pages/Explore";
+import Cart from "./pages/Cart";
+import Checkout from "./pages/Checkout";
 
 function App() {
   return (
@@ -15,7 +17,8 @@ function App() {
       <Route path="/books" element={<ShopBooks />} />
       <Route path="/explore" element={<Explore />} />
       <Route path="/book/:id" element={<BookDetails />} />
-
+      <Route path="/cart" element={<Cart />} />
+      <Route path="/checkout" element={<Checkout />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

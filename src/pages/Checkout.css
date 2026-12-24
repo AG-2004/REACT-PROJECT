@@ -1,0 +1,387 @@
+
+.checkout-page {
+  min-height: 75vh;
+  padding: 55px 7%;
+  background: #fcffea;
+  font-family: "Parkinsans", sans-serif;
+  color: #053904;
+}
+
+.checkout-heading {
+  text-align: center;
+  margin-bottom: 42px;
+}
+
+.checkout-eyebrow {
+  color: #236dcb;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.checkout-heading h1 {
+  font-size: clamp(36px, 5vw, 54px);
+  margin: 8px 0;
+}
+
+.checkout-heading > p:last-child {
+  color: #66705e;
+  font-size: 15px;
+}
+
+.checkout-layout {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 30px;
+  max-width: 1100px;
+  margin: auto;
+  align-items: start;
+}
+
+.checkout-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.checkout-section,
+.checkout-summary {
+  background: #fff;
+  border: 1px solid #e6ebd9;
+  border-radius: 18px;
+  padding: 28px;
+}
+
+.checkout-section h2,
+.checkout-summary h2 {
+  font-size: 21px;
+  margin: 0 0 24px;
+}
+
+.checkout-section label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 17px 0 8px;
+}
+
+.checkout-section input,
+.checkout-section textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid #dce3d2;
+  border-radius: 10px;
+  background: #fcffea;
+  color: #053904;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.checkout-section input:focus,
+.checkout-section textarea:focus {
+  border-color: #236dcb;
+  box-shadow: 0 0 0 3px rgba(35, 109, 203, 0.1);
+}
+
+.checkout-section textarea {
+  resize: vertical;
+}
+
+.checkout-input-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.checkout-input-row > div {
+  min-width: 0;
+}
+
+.demo-payment-option {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 16px;
+  border: 1.5px solid #236dcb;
+  background: #f5f9ff;
+  border-radius: 12px;
+}
+
+.demo-payment-radio {
+  width: 23px;
+  height: 23px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #236dcb;
+  color: #fff;
+  font-size: 13px;
+}
+
+.demo-payment-option h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+.demo-payment-option p {
+  margin: 0;
+  color: #657267;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.demo-tag {
+  margin-left: auto;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: #f3d216;
+  color: #053904;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.demo-pay-btn,
+.checkout-home-btn {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 22px;
+  padding: 15px 18px;
+  border: none;
+  border-radius: 30px;
+  background: #053904;
+  color: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.demo-pay-btn:hover,
+.checkout-home-btn:hover {
+  background: #236dcb;
+  transform: translateY(-2px);
+}
+
+.demo-disclaimer {
+  margin: 12px 0 0;
+  color: #7b8477;
+  font-size: 11px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.checkout-summary {
+  position: sticky;
+  top: 25px;
+}
+
+.checkout-items {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.checkout-book {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.checkout-book img,
+.checkout-book-placeholder {
+  width: 62px;
+  height: 82px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #f1f5e8;
+}
+
+.checkout-book-placeholder {
+  display: grid;
+  place-items: center;
+  font-size: 25px;
+}
+
+.checkout-book-info {
+  min-width: 0;
+}
+
+.checkout-book-info h3 {
+  margin: 0 0 5px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.checkout-book-info p {
+  margin: 0 0 5px;
+  color: #7b8477;
+  font-size: 12px;
+}
+
+.checkout-book-info strong {
+  font-size: 13px;
+}
+
+.checkout-price-row,
+.checkout-total-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  font-size: 14px;
+  border-top: 1px solid #edf0e7;
+}
+
+.checkout-total-row {
+  margin-top: 5px;
+  padding-top: 18px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.back-to-cart {
+  display: block;
+  margin-top: 20px;
+  color: #236dcb;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.checkout-empty,
+.checkout-success {
+  min-height: 65vh;
+  padding: 70px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  background: #fcffea;
+  color: #053904;
+  font-family: "Parkinsans", sans-serif;
+  text-align: center;
+}
+
+.checkout-empty-icon {
+  font-size: 55px;
+  margin-bottom: 10px;
+}
+
+.checkout-empty h1,
+.checkout-success h1 {
+  margin: 10px 0;
+  font-size: clamp(28px, 5vw, 42px);
+}
+
+.checkout-empty p,
+.success-message {
+  max-width: 500px;
+  color: #687365;
+  line-height: 1.6;
+}
+
+.checkout-empty .checkout-home-btn,
+.checkout-success .checkout-home-btn {
+  width: auto;
+  min-width: 200px;
+  margin-top: 20px;
+}
+
+.success-icon {
+  width: 75px;
+  height: 75px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #053904;
+  color: #fff;
+  font-size: 38px;
+}
+
+.success-label {
+  margin: 22px 0 0;
+  color: #236dcb;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.success-order-card {
+  width: 100%;
+  max-width: 480px;
+  box-sizing: border-box;
+  margin-top: 25px;
+  padding: 22px;
+  border: 1px solid #e6ebd9;
+  border-radius: 15px;
+  background: #fff;
+  text-align: left;
+}
+
+.success-order-card p {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 10px 0;
+  margin: 0;
+  border-bottom: 1px solid #edf0e7;
+  font-size: 13px;
+}
+
+.success-order-card p:last-child {
+  border-bottom: none;
+}
+
+.success-order-card span {
+  color: #7b8477;
+}
+
+.success-order-card strong {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 800px) {
+  .checkout-page {
+    padding: 40px 5%;
+  }
+
+  .checkout-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .checkout-summary {
+    position: static;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .checkout-section,
+  .checkout-summary {
+    padding: 20px;
+  }
+
+  .checkout-input-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .demo-payment-option {
+    align-items: flex-start;
+  }
+
+  .demo-tag {
+    font-size: 9px;
+  }
+}

@@ -1,70 +1,171 @@
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Auth.css";
-import login from "../assets/login.png";
-import logo from "../assets/logo.png";
 import Background from "../assets/Background.png";
 
 function Auth() {
   const [isLogin, setIsLogin] = useState(true);
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+
   const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("");
+  const [errors, setErrors] = useState({});
+
   const navigate = useNavigate();
+
+  function changeMode(loginMode) {
+    setIsLogin(loginMode);
+    setMessage("");
+    setMessageType("");
+    setErrors({});
+    setName("");
+    setEmail("");
+    setPassword("");
+    setConfirmPassword("");
+  }
+
+  function validateForm() {
+    const newErrors = {};
+
+    const cleanName = name.trim();
+    const cleanEmail = email.trim().toLowerCase();
+
+    if (!isLogin) {
+      const namePattern =
+        /^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u;
+
+      if (!cleanName) {
+        newErrors.name = "Please enter your full name.";
+      } else if (cleanName.length < 2 || cleanName.length > 50) {
+        newErrors.name = "Name must be between 2 and 50 characters.";
+      } else if (!namePattern.test(cleanName)) {
+        newErrors.name = "Name can contain only letters and valid name characters.";
+      }
+    }
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+    if (!cleanEmail) {
+      newErrors.email = "Please enter your email address.";
+    } else if (
+      cleanEmail.length > 254 ||
+      !emailPattern.test(cleanEmail)
+    ) {
+      newErrors.email = "Please enter a valid email address.";
+    }
+
+    if (!password) {
+      newErrors.password = "Please enter your password.";
+    } else if (!isLogin) {
+      if (password.length < 8) {
+        newErrors.password = "Password must contain at least 8 characters.";
+      } else if (!/[A-Z]/.test(password)) {
+        newErrors.password = "Include at least one uppercase letter.";
+      } else if (!/[a-z]/.test(password)) {
+        newErrors.password = "Include at least one lowercase letter.";
+      } else if (!/[0-9]/.test(password)) {
+        newErrors.password = "Include at least one number.";
+      }
+    }
+
+    if (!isLogin) {
+      if (!confirmPassword) {
+        newErrors.confirmPassword = "Please confirm your password.";
+      } else if (password !== confirmPassword) {
+        newErrors.confirmPassword = "Passwords do not match.";
+      }
+    }
+
+    setErrors(newErrors);
+
+    return Object.keys(newErrors).length === 0;
+  }
 
   function handleSubmit(event) {
     event.preventDefault();
 
-    // Get registered users from localStorage
-    const users = JSON.parse(localStorage.getItem("users")) || [];
+    setMessage("");
+    setMessageType("");
+
+    if (!validateForm()) {
+      return;
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+
+    let users = [];
+
+    try {
+      const savedUsers = JSON.parse(
+        localStorage.getItem("users") || "[]"
+      );
+
+      users = Array.isArray(savedUsers) ? savedUsers : [];
+    } catch (error) {
+      setMessage("Unable to access saved accounts. Please try again.");
+      setMessageType("error");
+      return;
+    }
 
     if (isLogin) {
-      // Login
+      // LOGIN
       const user = users.find(
-        (user) => user.email === email && user.password === password
+        (savedUser) =>
+          savedUser.email?.trim().toLowerCase() === cleanEmail &&
+          savedUser.password === password
       );
 
       if (user) {
         localStorage.setItem("loggedInUser", JSON.stringify(user));
         navigate("/home");
       } else {
-        setMessage("Invalid email or password!");
+        setMessage(
+          "Invalid email or password. Please check your details or create an account."
+        );
+        setMessageType("error");
       }
     } else {
-      // Sign Up
-      if (password !== confirmPassword) {
-        setMessage("Passwords do not match!");
-        return;
-      }
-
+      // SIGN UP
       const existingUser = users.find(
-        (user) => user.email === email
+        (savedUser) =>
+          savedUser.email?.trim().toLowerCase() === cleanEmail
       );
 
       if (existingUser) {
-        setMessage("This email is already registered!");
+        setMessage("This email is already registered. Please log in.");
+        setMessageType("error");
         return;
       }
 
       const newUser = {
-        name: name,
-        email: email,
-        password: password
+        name: name.trim(),
+        email: cleanEmail,
+        password: password,
       };
 
-      users.push(newUser);
+      try {
+        users.push(newUser);
 
-      localStorage.setItem("users", JSON.stringify(users));
+        localStorage.setItem("users", JSON.stringify(users));
 
-      setMessage("Account created successfully! Please log in.");
+        setMessage("Account created successfully! You can now log in.");
+        setMessageType("success");
 
-      setIsLogin(true);
-      setName("");
-      setEmail("");
-      setPassword("");
-      setConfirmPassword("");
+        setIsLogin(true);
+        setName("");
+        setEmail("");
+        setPassword("");
+        setConfirmPassword("");
+        setErrors({});
+      } catch (error) {
+        setMessage("Unable to save your account. Please try again.");
+        setMessageType("error");
+      }
     }
   }
 
@@ -76,7 +177,6 @@ function Auth() {
       <div className="auth-right">
         <div className="auth-card">
 
-          {/* Heading */}
           <div className="form-heading">
             <p className="form-heading-1">
               YOUR NEXT CHAPTER STARTS HERE
@@ -93,15 +193,11 @@ function Auth() {
             </p>
           </div>
 
-          {/* Login and Signup Tabs */}
           <div className="auth-tabs">
             <button
               type="button"
               className={isLogin ? "active" : ""}
-              onClick={() => {
-                setIsLogin(true);
-                setMessage("");
-              }}
+              onClick={() => changeMode(true)}
             >
               Login
             </button>
@@ -109,69 +205,113 @@ function Auth() {
             <button
               type="button"
               className={!isLogin ? "active" : ""}
-              onClick={() => {
-                setIsLogin(false);
-                setMessage("");
-              }}
+              onClick={() => changeMode(false)}
             >
               Sign Up
             </button>
           </div>
 
-          {/* Form Fields */}
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} noValidate>
 
             {!isLogin && (
               <div className="input-group">
                 <label>Full Name</label>
+
                 <input
                   type="text"
                   placeholder="Enter your full name"
                   value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  required
+                  maxLength={50}
+                  autoComplete="name"
+                  onChange={(event) => {
+                    setName(event.target.value);
+                    setErrors((previous) => ({
+                      ...previous,
+                      name: "",
+                    }));
+                  }}
                 />
+
+                {errors.name && (
+                  <p className="auth-field-error">{errors.name}</p>
+                )}
               </div>
             )}
 
             <div className="input-group">
               <label>Email Address</label>
+
               <input
                 type="email"
                 placeholder="Enter your email address"
                 value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                required
+                maxLength={254}
+                autoComplete="email"
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  setErrors((previous) => ({
+                    ...previous,
+                    email: "",
+                  }));
+                }}
               />
+
+              {errors.email && (
+                <p className="auth-field-error">{errors.email}</p>
+              )}
             </div>
 
             <div className="input-group">
               <label>Password</label>
+
               <input
                 type="password"
                 placeholder="Enter your password"
                 value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                required
+                autoComplete={
+                  isLogin ? "current-password" : "new-password"
+                }
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  setErrors((previous) => ({
+                    ...previous,
+                    password: "",
+                    confirmPassword: "",
+                  }));
+                }}
               />
+
+              {errors.password && (
+                <p className="auth-field-error">{errors.password}</p>
+              )}
             </div>
 
             {!isLogin && (
               <div className="input-group">
                 <label>Confirm Password</label>
+
                 <input
                   type="password"
                   placeholder="Confirm your password"
                   value={confirmPassword}
-                  onChange={(event) =>
-                    setConfirmPassword(event.target.value)
-                  }
-                  required
+                  autoComplete="new-password"
+                  onChange={(event) => {
+                    setConfirmPassword(event.target.value);
+                    setErrors((previous) => ({
+                      ...previous,
+                      confirmPassword: "",
+                    }));
+                  }}
                 />
+
+                {errors.confirmPassword && (
+                  <p className="auth-field-error">
+                    {errors.confirmPassword}
+                  </p>
+                )}
               </div>
             )}
 
-            {/* Remember Me and Forgot Password */}
             {isLogin && (
               <div className="form-options">
                 <label>
@@ -182,24 +322,36 @@ function Auth() {
                 <button
                   type="button"
                   className="forgot-button"
-                  onClick={() => setMessage("Password reset is not available in demo authentication.")}
+                  onClick={() => {
+                    setMessage(
+                      "Password reset is not available in demo authentication."
+                    );
+                    setMessageType("error");
+                  }}
                 >
                   Forgot password?
                 </button>
               </div>
             )}
 
-            {/* Error and Success Message */}
-            {message && <p className="auth-message">{message}</p>}
+            {message && (
+              <p
+                className="auth-message"
+                style={{
+                  color:
+                    messageType === "success" ? "#237A35" : "#D93030",
+                }}
+              >
+                {message}
+              </p>
+            )}
 
-            {/* Submit Button */}
             <button type="submit" className="submit-button">
               {isLogin ? "Log In" : "Create Account"} →
             </button>
 
           </form>
 
-          {/* Bottom Text */}
           <div className="bottom-text">
             {isLogin
               ? "Don't have an account?"
@@ -207,10 +359,7 @@ function Auth() {
 
             <button
               type="button"
-              onClick={() => {
-                setIsLogin(!isLogin);
-                setMessage("");
-              }}
+              onClick={() => changeMode(!isLogin)}
             >
               {isLogin ? "Sign Up" : "Login"}
             </button>

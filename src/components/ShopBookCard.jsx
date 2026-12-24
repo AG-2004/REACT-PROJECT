@@ -1,4 +1,3 @@
-
 import { useNavigate } from "react-router-dom";
 
 function ShopBookCard({ book, onAddToCart }) {
@@ -12,7 +11,7 @@ function ShopBookCard({ book, onAddToCart }) {
 
   function handleAddToCart(event) {
     event.stopPropagation();
-    onAddToCart();
+    onAddToCart(book);
   }
 
   return (
@@ -58,6 +57,7 @@ function ShopBookCard({ book, onAddToCart }) {
 
         <button
           className="shop-add-button"
+          type="button"
           onClick={handleAddToCart}
         >
           Add to Cart +

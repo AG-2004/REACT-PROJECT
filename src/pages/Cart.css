@@ -1,0 +1,362 @@
+.bibli-cart-page {
+  min-height: 75vh;
+  padding: 50px 7%;
+  background: #fcffea;
+  color: #053904;
+  font-family: "Parkinsans", sans-serif;
+}
+
+.bibli-cart-heading {
+  text-align: center;
+  margin-bottom: 45px;
+}
+
+.bibli-cart-label {
+  color: #236dcb;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.bibli-cart-heading h1 {
+  font-size: 42px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.bibli-cart-heading h1 span {
+  color: #fa6f7c;
+}
+
+.bibli-cart-heading > p:last-child {
+  color: #777;
+  font-size: 14px;
+}
+
+.bibli-empty-cart {
+  max-width: 600px;
+  margin: 40px auto 70px;
+  padding: 55px 25px;
+  text-align: center;
+  background: white;
+  border-radius: 18px;
+}
+
+.bibli-empty-icon {
+  width: 75px;
+  height: 75px;
+  margin: 0 auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f3d216;
+  border-radius: 50%;
+  font-size: 42px;
+}
+
+.bibli-empty-cart h2 {
+  font-size: 22px;
+  margin-bottom: 12px;
+}
+
+.bibli-empty-cart p {
+  max-width: 400px;
+  margin: 0 auto 25px;
+  color: #777;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.bibli-cart-shop-btn {
+  display: inline-block;
+  padding: 13px 25px;
+  background: #053904;
+  color: white;
+  border-radius: 25px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+.bibli-cart-shop-btn:hover {
+  background: #236dcb;
+}
+
+.bibli-cart-content {
+  display: grid;
+  grid-template-columns: 1.7fr 0.8fr;
+  gap: 30px;
+  align-items: start;
+}
+
+.bibli-cart-products,
+.bibli-cart-summary {
+  background: white;
+  padding: 25px;
+  border: 1px solid #e8e8df;
+  border-radius: 16px;
+}
+
+.bibli-cart-products-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.bibli-cart-products-heading h2,
+.bibli-cart-summary h2 {
+  font-size: 21px;
+}
+
+.bibli-cart-products-heading span {
+  color: #777;
+  font-size: 13px;
+}
+
+.bibli-cart-item {
+  position: relative;
+  display: flex;
+  gap: 20px;
+  padding: 22px 35px 22px 0;
+  border-top: 1px solid #eeeeea;
+}
+
+.bibli-cart-book-image {
+  width: 110px;
+  min-width: 110px;
+  height: 150px;
+  padding: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f5e9;
+  border-radius: 9px;
+}
+
+.bibli-cart-book-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.bibli-cart-no-image {
+  padding: 8px;
+  text-align: center;
+  font-size: 12px;
+}
+
+.bibli-cart-book-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.bibli-cart-book-category {
+  color: #236dcb;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 7px;
+  text-transform: uppercase;
+}
+
+.bibli-cart-book-info h3 {
+  font-size: 18px;
+  line-height: 1.4;
+  margin-bottom: 5px;
+}
+
+.bibli-cart-author {
+  color: #777;
+  font-size: 13px;
+}
+
+.bibli-cart-item-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.bibli-cart-item-bottom strong {
+  font-size: 17px;
+}
+
+.bibli-cart-quantity {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 5px 10px;
+  border: 1px solid #dfe4d7;
+  border-radius: 25px;
+}
+
+.bibli-cart-quantity button {
+  width: 22px;
+  height: 22px;
+  border: none;
+  background: transparent;
+  color: #053904;
+  font-family: inherit;
+  font-size: 19px;
+  cursor: pointer;
+}
+
+.bibli-cart-quantity span {
+  min-width: 15px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.bibli-cart-remove {
+  position: absolute;
+  top: 18px;
+  right: 0;
+  border: none;
+  background: transparent;
+  color: #fa6f7c;
+  font-size: 26px;
+  cursor: pointer;
+}
+
+.bibli-cart-remove:hover {
+  color: #c62838;
+}
+
+.bibli-cart-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding-top: 20px;
+  border-top: 1px solid #eeeeea;
+}
+
+.bibli-cart-actions a {
+  color: #236dcb;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.bibli-cart-actions button {
+  border: none;
+  background: transparent;
+  color: #fa6f7c;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.bibli-cart-summary {
+  position: sticky;
+  top: 20px;
+}
+
+.bibli-cart-summary h2 {
+  margin-bottom: 25px;
+}
+
+.bibli-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 18px;
+  font-size: 13px;
+}
+
+.bibli-delivery-text {
+  color: #888;
+  font-size: 11px;
+}
+
+.bibli-summary-line {
+  height: 1px;
+  background: #eeeeea;
+  margin: 22px 0;
+}
+
+.bibli-summary-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.bibli-summary-total strong {
+  font-size: 21px;
+}
+
+.bibli-checkout-btn {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 25px;
+  background: #053904;
+  color: white;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.bibli-summary-note {
+  margin-top: 15px;
+  color: #888;
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+@media (max-width: 850px) {
+  .bibli-cart-content {
+    grid-template-columns: 1fr;
+  }
+
+  .bibli-cart-summary {
+    position: static;
+  }
+}
+
+@media (max-width: 550px) {
+  .bibli-cart-page {
+    padding: 35px 5%;
+  }
+
+  .bibli-cart-heading h1 {
+    font-size: 32px;
+  }
+
+  .bibli-cart-products,
+  .bibli-cart-summary {
+    padding: 18px;
+  }
+
+  .bibli-cart-item {
+    gap: 13px;
+    padding-right: 25px;
+  }
+
+  .bibli-cart-book-image {
+    width: 85px;
+    min-width: 85px;
+    height: 125px;
+  }
+
+  .bibli-cart-book-info h3 {
+    font-size: 15px;
+  }
+
+  .bibli-cart-item-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+}

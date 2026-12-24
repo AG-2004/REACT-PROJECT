@@ -1,10 +1,24 @@
-
 import { useState, useEffect } from "react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import ShopBookCard from "../components/ShopBookCard";
 import FilterSidebar from "../components/FilterSidebar";
 import "./ShopBooks.css";
+
+function getSavedCart() {
+  try {
+    return JSON.parse(localStorage.getItem("bibliCart") || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function getCartCount() {
+  return getSavedCart().reduce(
+    (total, item) => total + (Number(item.quantity) || 1),
+    0
+  );
+}
 
 function ShopBooks() {
   const [books, setBooks] = useState([]);
@@ -15,7 +29,21 @@ function ShopBooks() {
   const [rating, setRating] = useState("0");
   const [maxPrice, setMaxPrice] = useState("");
   const [sortBy, setSortBy] = useState("default");
-  const [cartCount, setCartCount] = useState(0);
+  const [cartCount, setCartCount] = useState(getCartCount);
+
+  useEffect(() => {
+    function syncCartCount() {
+      setCartCount(getCartCount());
+    }
+
+    window.addEventListener("bibliCartUpdated", syncCartCount);
+    window.addEventListener("storage", syncCartCount);
+
+    return () => {
+      window.removeEventListener("bibliCartUpdated", syncCartCount);
+      window.removeEventListener("storage", syncCartCount);
+    };
+  }, []);
 
   useEffect(() => {
     const bookList = [
@@ -87,8 +115,31 @@ function ShopBooks() {
       });
   }, []);
 
-  function addToCart() {
-    setCartCount(cartCount + 1);
+  function addToCart(book) {
+    if (!book || !book.id) return;
+
+    const savedCart = getSavedCart();
+
+    const existingIndex = savedCart.findIndex(
+      (item) => String(item.id) === String(book.id)
+    );
+
+    if (existingIndex !== -1) {
+      savedCart[existingIndex] = {
+        ...savedCart[existingIndex],
+        quantity: (Number(savedCart[existingIndex].quantity) || 1) + 1
+      };
+    } else {
+      savedCart.push({
+        ...book,
+        quantity: 1
+      });
+    }
+
+    localStorage.setItem("bibliCart", JSON.stringify(savedCart));
+
+    setCartCount(getCartCount());
+    window.dispatchEvent(new Event("bibliCartUpdated"));
   }
 
   function clearFilters() {

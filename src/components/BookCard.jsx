@@ -1,12 +1,12 @@
-
 function BookCard({ book, onAddToCart }) {
+  function handleAddToCart(event) {
+    event.stopPropagation();
+    onAddToCart(book);
+  }
 
   return (
-
     <div className="book-card">
-
       <div className="book-cover">
-
         {book.cover ? (
           <img src={book.cover} alt={book.title} />
         ) : (
@@ -14,11 +14,9 @@ function BookCard({ book, onAddToCart }) {
             {book.title}
           </div>
         )}
-
       </div>
 
       <div className="book-info">
-
         <h3>{book.title}</h3>
 
         <p>{book.author}</p>
@@ -31,15 +29,12 @@ function BookCard({ book, onAddToCart }) {
         <button
           className="add-cart"
           type="button"
-          onClick={onAddToCart}
+          onClick={handleAddToCart}
         >
           Add to Cart
         </button>
-
       </div>
-
     </div>
-
   );
 }
 
